@@ -83,7 +83,7 @@ dialog label{display:block;margin:8px 0}
 <main>
  <section id="list"><div class="lh">📋 메모 목록</div><input id="q" placeholder="검색 (제목·내용·태그)"><div id="tf" hidden></div><div id="items"></div></section>
  <section id="ed">
-  <div id="bar"><button id="back">← 목록</button><span style="flex:1"></span><button id="del" title="지금 열려 있는 메모 전체를 삭제">메모 삭제</button></div>
+  <div id="bar"><button id="back">← 목록</button><button id="pin" hidden title="목록 맨 위에 고정하기">📌 고정</button><span style="flex:1"></span><button id="del" title="지금 열려 있는 메모 전체를 삭제">메모 삭제</button></div>
   <div id="empty">메모를 선택하거나 새로 만드세요</div>
   <input id="t" placeholder="제목" hidden>
   <div id="tg" hidden><span id="tgs"></span><input id="ti" placeholder="＋ 태그 입력 후 Enter" maxlength="20" title="분류용 태그. 왼쪽 목록 위의 태그를 눌러 모아볼 수 있습니다"></div>
@@ -108,13 +108,42 @@ dialog label{display:block;margin:8px 0}
   </div>
   <div id="b" contenteditable="true" spellcheck="false" data-ph="내용을 입력하세요" hidden></div>
   <div id="tb" hidden>
-   <button data-a="rect" title="사각형 추가">▭</button><button data-a="ell" title="타원 추가">◯</button><button data-a="dia" title="마름모 추가">◇</button><button data-a="txt" title="텍스트 상자 추가 (테두리 없는 글자)">T</button><select id="sh" title="도형 더 추가: 둥근 사각형, 삼각형, 육각형, 별, 말풍선, 구름"><option value="">＋도형…</option><option value="round">둥근 사각형</option><option value="tri">삼각형</option><option value="hex">육각형</option><option value="star">별</option><option value="bubble">말풍선</option><option value="cloud">구름</option></select>
+   <button data-a="rect" title="사각형 추가">▭</button><button data-a="ell" title="타원 추가">◯</button><button data-a="dia" title="마름모 추가">◇</button><button data-a="txt" title="텍스트 상자 추가 (테두리 없는 글자)">T</button><select id="sh" title="도형 더 추가: 둥근 사각형, 말풍선, 별, 구름, 하트 등 다양한 도형">
+    <option value="">＋도형…</option>
+    <optgroup label="기본 · 다각형">
+     <option value="round">둥근 사각형</option>
+     <option value="tri">삼각형</option>
+     <option value="pent">오각형</option>
+     <option value="hex">육각형</option>
+     <option value="oct">팔각형</option>
+     <option value="para">평행사변형</option>
+     <option value="trap">사다리꼴</option>
+    </optgroup>
+    <optgroup label="말풍선 · 상징">
+     <option value="bubble">말풍선 (꼬리)</option>
+     <option value="rbubble">둥근 말풍선</option>
+     <option value="cloud">구름</option>
+     <option value="star">별</option>
+     <option value="heart">하트</option>
+     <option value="bolt">번개</option>
+     <option value="cross">십자</option>
+    </optgroup>
+    <optgroup label="화살표 · 배너 · 문서">
+     <option value="rarr">오른쪽 화살표</option>
+     <option value="darr">양쪽 화살표</option>
+     <option value="banner">리본 배너</option>
+     <option value="note">접힌 메모지</option>
+     <option value="cyl">원통 (DB)</option>
+    </optgroup>
+   </select>
    <span class="sep"></span>
    <button data-a="line" title="자유 선 그리기: 이 버튼을 누른 뒤 빈 곳을 드래그">╱ 선</button><button data-a="link" title="도형 연결: 도형 A를 눌러 도형 B 위로 드래그 (또는 A, B를 차례로 클릭). 끝내려면 다시 클릭">↗ 연결</button><button data-a="child" title="선택한 도형 오른쪽에 연결된 하위 도형 추가 (Tab 키)">⤷ 하위</button>
    <span class="sep"></span>
    <span id="sws"></span>
    <span class="sep"></span>
    <button data-a="fs-" title="선택한 도형의 글자 작게">A−</button><button data-a="fs+" title="선택한 도형의 글자 크게">A+</button><select id="ff" title="선택한 도형의 글꼴"></select>
+   <span class="sep"></span>
+   <button data-a="front" title="선택한 도형·이미지를 맨 앞으로 가져오기">↑앞</button><button data-a="back" title="선택한 도형·이미지를 맨 뒤로 보내기">↓뒤</button>
    <span class="sep"></span>
    <button data-a="ld" title="선택한 선·연결선의 종류 바꾸기: 실선 → 점선 → 점">┄ 선종류</button><button data-a="lw-" title="선택한 선·연결선을 가늘게">－ 가늘게</button><button data-a="lw+" title="선택한 선·연결선을 굵게">＋ 굵게</button><button data-a="la" title="선택한 선의 화살표 바꾸기: 없음 → 끝 → 시작 → 양쪽">⇄ 화살표</button>
    <span class="sep"></span>
@@ -138,6 +167,7 @@ dialog label{display:block;margin:8px 0}
  <b>설정</b><div id="th"></div>
  <label>글꼴 <select id="gf"></select></label>
  <label>글자 크기 <input id="gs" type="range" min="12" max="30"> <span id="gv"></span></label>
+ <div id="usage" class="mut" style="margin-top:8px"></div>
  <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>백업</b>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button id="bk" title="모든 메모를 파일 하나(.json)로 내려받기">전체 메모 백업 받기</button><button id="rs" title="백업 파일에서 메모 불러오기 (같은 메모는 더 최근 수정본이 남음)">백업 파일 복원</button></div>
   <input id="rf" type="file" accept=".json,application/json" hidden>
@@ -174,23 +204,29 @@ const txt=n=>n.type==='board'?((n.board&&n.board.items)||[]).map(i=>i.t).filter(
 
 /* ---------- 목록 / 공통 ---------- */
 let tagF=null;
+function syncPinBtn(){
+ const n=cn(),b=$('#pin');
+ if(!n||n.deleted){b.hidden=true;return}
+ b.hidden=false;b.classList.toggle('on',!!n.pinned);
+ b.textContent=n.pinned?'📌 고정됨':'📌 고정';
+}
 function renderList(){
  const q=$('#q').value.toLowerCase(),box=$('#items');box.textContent='';
  const all={};notes.forEach(n=>!n.deleted&&(n.tags||[]).forEach(t=>all[t]=(all[t]||0)+1));
  if(tagF&&!all[tagF])tagF=null;
  const tf=$('#tf');tf.textContent='';tf.hidden=!Object.keys(all).length;
  Object.keys(all).sort().forEach(t=>{const b=document.createElement('button');b.className='tag'+(tagF===t?' on':'');b.textContent='#'+t+' '+all[t];b.title='이 태그가 달린 메모만 보기 (다시 누르면 해제)';b.onclick=()=>{tagF=tagF===t?null:t;renderList()};tf.append(b)});
- notes.filter(n=>!n.deleted&&(!tagF||(n.tags||[]).includes(tagF))&&(n.title+' '+txt(n)+' '+(n.tags||[]).join(' ')).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated).forEach(n=>{
+ notes.filter(n=>!n.deleted&&(!tagF||(n.tags||[]).includes(tagF))&&(n.title+' '+txt(n)+' '+(n.tags||[]).join(' ')).toLowerCase().includes(q)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated).forEach(n=>{
   const d=document.createElement('div');d.className='it'+(n.id===cur?' on':'');
   const b=document.createElement('b'),s=document.createElement('small');
-  b.textContent=(n.type==='board'?'🗂 ':'')+(n.title||'(제목 없음)');
+  b.textContent=(n.pinned?'📌 ':'')+(n.type==='board'?'🗂 ':'')+(n.title||'(제목 없음)');
   s.textContent=((n.tags||[]).map(t=>'#'+t).join(' ')+' '+txt(n).replace(/\s+/g,' ')).trim().slice(0,60)||' ';
   d.append(b,s);d.onclick=()=>openNote(n.id);box.append(d)});
 }
 function fill(){
  const n=notes.find(x=>x.id===cur&&!x.deleted),on=!!n,bo=on&&n.type==='board';
  $('#empty').hidden=on;$('#t').hidden=!on;$('#tg').hidden=!on;$('#b').hidden=$('#rt').hidden=!on||bo;
- $('#tb').hidden=$('#bd').hidden=$('#hint').hidden=!bo;
+ $('#tb').hidden=$('#bd').hidden=$('#hint').hidden=!bo;syncPinBtn();
  if(on){$('#t').value=n.title;rTags();if(bo){n.board=n.board||{items:[],links:[],v:{x:20,y:20,z:1}};rB()}else{B=null;loadEd(n)}}else B=null;
 }
 function openNote(id){flush();cur=id;sl=[];mode=linkFrom=null;fill();if(B)hReset();document.body.classList.add('editing');renderList()}
@@ -200,15 +236,21 @@ function touch(){
  n.updated=Date.now();if(n.type==='board'&&B)hPush();save();setDirty(true);renderList();clearTimeout(timer);timer=setTimeout(sync,3000);
 }
 $('#t').oninput=touch;$('#q').oninput=renderList;
+$('#pin').onclick=()=>{const n=cn();if(!n)return;n.pinned=!n.pinned;syncPinBtn();touch()};
 function mk(type){const n={id:crypto.randomUUID(),title:'',body:'',html:'',tags:[],type,updated:Date.now()};
  if(type==='board')n.board={items:[],links:[],v:{x:20,y:20,z:1}};
  notes.push(n);save();setDirty(true);openNote(n.id);$('#t').focus()}
 $('#nt').onclick=()=>mk('text');$('#nb').onclick=()=>mk('board');$('#back').onclick=closeNote;
 $('#del').onclick=()=>{if(!confirm('이 메모를 삭제할까요?'))return;
- const n=cn();if(!n)return;n.deleted=true;n.title=n.body='';delete n.board;delete n.html;delete n.tags;n.updated=Date.now();
+ const n=cn();if(!n)return;n.deleted=true;n.title=n.body='';delete n.board;delete n.html;delete n.tags;delete n.pinned;n.updated=Date.now();
  save();setDirty(true);closeNote();clearTimeout(timer);timer=setTimeout(sync,1000)};
 
-/* ---------- 설정 (테마/글꼴/크기) ---------- */
+/* ---------- 설정 (테마/글꼴/크기/용량) ---------- */
+function renderUsage(){
+ const bytes=new Blob([ls('notes')||'']).size+new Blob([ls('set')||'']).size;
+ const mb=(bytes/1048576).toFixed(2);
+ $('#usage').textContent=`로컬 저장소 사용량: ${mb}MB (브라우저 기준 약 5MB 한도)`;
+}
 function ap(){
  const t=T[S.th],r=document.documentElement.style;
  ['bg','fg','card','line','acc'].forEach((k,j)=>r.setProperty('--'+k,t[j+1]));
@@ -223,7 +265,7 @@ $('#th').append(...T.map((t,i)=>{const b=document.createElement('button');b.text
 $('#gf').innerHTML=FF.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');$('#gf').value=S.ff;
 $('#gf').onchange=e=>{S.ff=+e.target.value;ap()};
 $('#gs').value=S.fs;$('#gs').oninput=e=>{S.fs=+e.target.value;ap()};
-$('#gear').onclick=()=>$('#set').showModal();$('#sx').onclick=()=>$('#set').close();
+$('#gear').onclick=()=>{renderUsage();$('#set').showModal()};$('#sx').onclick=()=>$('#set').close();
 $('#ff').innerHTML='<option value="">글꼴</option>'+FF.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join('');
 $('#sws').append(...PH.map((_,c)=>{const b=document.createElement('button');b.className='sw';b.dataset.c=c;b.title='색상 '+(c+1)+' (선택한 도형·선에 적용)';return b}));
 
@@ -403,12 +445,40 @@ const hitR=(r,i)=>{const b=bb(i);return b[0]<r[2]&&b[2]>r[0]&&b[1]<r[3]&&b[3]>r[
 const under=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('.n')};
 function edge(a,b){const[x,y]=ctr(a),[u,v]=ctr(b),dx=u-x,dy=v-y;if(!dx&&!dy)return[x,y];
  const k=Math.min(a.w/2/Math.abs(dx||1e-9),a.h/2/Math.abs(dy||1e-9));return[x+dx*k,y+dy*k]}
-const SH={rect:'M7 1H93Q99 1 99 7V93Q99 99 93 99H7Q1 99 1 93V7Q1 1 7 1Z',round:'M24 1H76Q99 1 99 24V76Q99 99 76 99H24Q1 99 1 76V24Q1 1 24 1Z',
-ell:'M50 1A49 49 0 1 0 50 99A49 49 0 1 0 50 1Z',dia:'M50 1L99 50L50 99L1 50Z',tri:'M50 2L98 98H2Z',hex:'M25 2H75L98 50L75 98H25L2 50Z',
-star:'M50 3L62 36L97 37L69 58L79 93L50 72L21 93L31 58L3 37L38 36Z',
-bubble:'M12 4H88Q98 4 98 14V62Q98 72 88 72H44L24 96L28 72H12Q2 72 2 62V14Q2 4 12 4Z',
-cloud:'M25 85C8 85 2 62 18 55C12 35 35 20 50 32C58 12 90 18 88 45C102 52 98 82 78 85Z'};
-const PAD={dia:'22%',tri:'34% 16% 4%',hex:'8%',star:'26% 22% 18%',bubble:'6% 8% 28%',cloud:'18% 14%'};
+const SH={
+ rect:'M7 1H93Q99 1 99 7V93Q99 99 93 99H7Q1 99 1 93V7Q1 1 7 1Z',
+ round:'M24 1H76Q99 1 99 24V76Q99 99 76 99H24Q1 99 1 76V24Q1 1 24 1Z',
+ ell:'M50 1A49 49 0 1 0 50 99A49 49 0 1 0 50 1Z',
+ dia:'M50 1L99 50L50 99L1 50Z',
+ tri:'M50 2L98 98H2Z',
+ pent:'M50 2L98 38L80 98H20L2 38Z',
+ hex:'M25 2H75L98 50L75 98H25L2 50Z',
+ oct:'M30 2H70L98 30V70L70 98H30L2 70V30Z',
+ para:'M22 2H98L78 98H2Z',
+ trap:'M22 2H78L98 98H2Z',
+ bubble:'M12 4H88Q98 4 98 14V62Q98 72 88 72H44L24 96L28 72H12Q2 72 2 62V14Q2 4 12 4Z',
+ rbubble:'M30 4H70Q98 4 98 36Q98 68 70 68H44L24 94L28 68Q2 68 2 36Q2 4 30 4Z',
+ cloud:'M25 85C8 85 2 62 18 55C12 35 35 20 50 32C58 12 90 18 88 45C102 52 98 82 78 85Z',
+ star:'M50 3L62 36L97 37L69 58L79 93L50 72L21 93L31 58L3 37L38 36Z',
+ heart:'M50 92C22 72 4 54 4 32C4 16 17 5 31 5C41 5 47 11 50 18C53 11 59 5 69 5C83 5 96 16 96 32C96 54 78 72 50 92Z',
+ bolt:'M56 2L14 56H48L42 98L86 42H52Z',
+ cross:'M34 2H66V34H98V66H66V98H34V66H2V34H34Z',
+ rarr:'M2 28H62V10L98 50L62 90V72H2Z',
+ darr:'M2 50L30 12V30H70V12L98 50L70 88V70H30V88Z',
+ banner:'M2 16H98L88 50L98 84H2L12 50Z',
+ note:'M4 2H74L96 24V98H4Z M74 2V24H96',
+ cyl:'M4 18A46 14 0 1 1 96 18A46 14 0 1 1 4 18ZM4 18V82A46 14 0 0 0 96 82V18'
+};
+const SIZE={
+ rect:[140,70],round:[140,70],ell:[140,80],dia:[150,100],tri:[120,100],pent:[130,115],hex:[140,90],oct:[130,110],
+ para:[150,75],trap:[150,75],bubble:[150,100],rbubble:[155,100],cloud:[165,105],star:[125,125],heart:[125,115],
+ bolt:[105,130],cross:[115,115],rarr:[155,80],darr:[165,80],banner:[165,70],note:[130,140],cyl:[120,130],txt:[120,40]
+};
+const PAD={
+ dia:'22%',tri:'34% 16% 4%',pent:'22% 14% 10%',hex:'8%',oct:'12%',para:'6% 18%',trap:'10% 16% 6%',
+ bubble:'6% 8% 28%',rbubble:'8% 12% 30%',cloud:'18% 14%',star:'26% 22% 18%',heart:'22% 16% 24%',
+ bolt:'18% 24%',cross:'12%',rarr:'10% 26% 10% 8%',darr:'10% 20%',banner:'8% 14%',note:'22% 10% 8%',cyl:'24% 8% 10%'
+};
 function dN(i){
  const e=document.createElement('div');e.className='n';e.dataset.i=i.id;
  Object.assign(e.style,{left:i.x+'px',top:i.y+'px',width:i.w+'px',height:i.h+'px',fontFamily:FF[i.ff!=null?i.ff:S.ff][1],fontSize:(i.fs||16)+'px'});
@@ -458,9 +528,15 @@ function rB(){
  if(linkFrom&&nd(linkFrom))nd(linkFrom).classList.add('lf');
 }
 function add(k){
- const r=$('#bd').getBoundingClientRect(),v=B.v,s={rect:[140,70],round:[140,70],ell:[140,80],dia:[150,100],tri:[120,100],hex:[140,90],star:[120,120],bubble:[150,100],cloud:[160,100],txt:[120,40]}[k],j=()=>Math.random()*30;
+ const r=$('#bd').getBoundingClientRect(),v=B.v,s=SIZE[k]||[140,70],j=()=>Math.random()*30;
  const i={id:uid(),k,x:(r.width/2-v.x)/v.z-s[0]/2+j(),y:(r.height/2-v.y)/v.z-s[1]/2+j(),w:s[0],h:s[1],c:0,t:'',fs:16};
  B.items.push(i);sl=[i.id];rB();touch();edit(i.id);
+}
+function reorder(dir){
+ const a=its().filter(i=>i.k!=='line');if(!a.length)return hint('순서를 바꿀 도형이나 이미지를 선택하세요');
+ const ids=new Set(a.map(i=>i.id)),rest=B.items.filter(i=>!ids.has(i.id));
+ B.items=dir>0?[...rest,...a]:[...a,...rest];
+ rB();touch();hint(dir>0?'맨 앞으로 가져왔습니다':'맨 뒤로 보냈습니다');
 }
 function del(){
  if(!B||!sl.length)return;const ids=new Set(sl);
@@ -667,6 +743,8 @@ $('#tb').onclick=e=>{
  const b=e.target.closest('button');if(!b||!B)return;const a=b.dataset.a;
  if(b.dataset.c!=null){tg().forEach(o=>o.c=+b.dataset.c);rB();touch();return}
  if(['rect','ell','dia','txt'].includes(a))return add(a);
+ if(a==='front')return reorder(1);
+ if(a==='back')return reorder(-1);
  if(a==='line'||a==='link'){mode=mode===a?null:a;linkFrom=null;rB();return}
  if(a==='child'){const p=sl.length===1&&it(sl[0]);return p&&p.k!=='line'&&p.k!=='img'?child(p.id):hint('하위 도형을 붙일 도형을 하나만 선택하세요')}
  if(a==='sel'){selMode=!selMode;return tbS()}

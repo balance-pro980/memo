@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>내 메모</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#1f6feb">
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b7280;--card:#f3f4f6;--line:#e5e7eb;--acc:#1f6feb}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--fg:#e8e8ea;--mut:#9aa0aa;--card:#1b1e25;--line:#2a2e37;--acc:#5b9dff}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+header b{flex:1}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#st{font-size:13px;color:var(--mut)}
+main{flex:1;display:flex;min-height:0}
+#list{width:320px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#q{margin:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+#items{overflow:auto;flex:1}
+.it{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.it.on{background:var(--card)}
+.it b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ed{flex:1;display:flex;flex-direction:column;min-width:0}
+#bar{display:none;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#t{border:0;padding:14px 16px 4px;font:600 20px system-ui,"Malgun Gothic",sans-serif;background:transparent;color:var(--fg);outline:0}
+#b{flex:1;border:0;padding:8px 16px;font:inherit;background:transparent;color:var(--fg);outline:0;resize:none}
+#empty{margin:auto;color:var(--mut)}
+@media(max-width:700px){
+ #list{width:100%;border:0}#ed{display:none}
+ body.editing #list{display:none}body.editing #ed{display:flex}
+ #bar{display:flex}
+}
+</style>
+</head>
+<body>
+<header>
+ <b>📝 내 메모</b><span id="st"></span>
+ <button id="login" class="p" hidden>동기화 연결</button>
+ <button id="new" class="p">＋ 새 메모</button>
+</header>
+<main>
+ <section id="list"><input id="q" placeholder="검색"><div id="items"></div></section>
+ <section id="ed">
+  <div id="bar"><button id="back">← 목록</button><span style="flex:1"></span><button id="del">삭제</button></div>
+  <div id="empty">메모를 선택하거나 새로 만드세요</div>
+  <input id="t" placeholder="제목" hidden>
+  <textarea id="b" placeholder="내용" hidden></textarea>
+ </section>
+</main>
+<script>
+/* ===== 설정: 구글 클라우드에서 발급받은 클라이언트 ID를 붙여넣으세요 ===== */
+const CLIENT_ID='여기에_클라이언트_ID.apps.googleusercontent.com';
+/* ====================================================================== */
+const SCOPE='https://www.googleapis.com/auth/drive.appdata',FN='notes.json';
+const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
+const $=s=>document.querySelector(s);
+const ls=(k,v)=>v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+let notes=JSON.parse(ls('notes')||'[]'),cur=null,tok=null,exp=0,fileId=ls('fid'),timer,syncing=false,dirty=ls('dirty')==='1',client;
+try{const t=JSON.parse(ls('tok')||'null');if(t&&t.exp>Date.now()){tok=t.v;exp=t.exp}}catch{}
+
+const save=()=>ls('notes',JSON.stringify(notes));
+const setDirty=v=>{dirty=v;ls('dirty',v?'1':'0')};
+const setSt=s=>$('#st').textContent=s;
+function uiAuth(){$('#login').hidden=!!tok;if(!tok)setSt(navigator.onLine?'로컬 저장 중 (동기화 꺼짐)':'오프라인')}
+
+function renderList(){
+ const q=$('#q').value.toLowerCase(),box=$('#items');box.textContent='';
+ notes.filter(n=>!n.deleted&&(n.title+n.body).toLowerCase().includes(q)).sort((a,b)=>b.updated-a.updated).forEach(n=>{
+  const d=document.createElement('div');d.className='it'+(n.id===cur?' on':'');
+  const b=document.createElement('b'),s=document.createElement('small');
+  b.textContent=n.title||'(제목 없음)';s.textContent=n.body.replace(/\s+/g,' ').slice(0,60)||' ';
+  d.append(b,s);d.onclick=()=>openNote(n.id);box.append(d)});
+}
+function fill(){
+ const n=notes.find(x=>x.id===cur&&!x.deleted),on=!!n;
+ $('#empty').hidden=on;$('#t').hidden=$('#b').hidden=!on;
+ if(on){$('#t').value=n.title;$('#b').value=n.body}
+}
+function openNote(id){cur=id;fill();document.body.classList.add('editing');renderList()}
+function closeNote(){cur=null;document.body.classList.remove('editing');fill();renderList()}
+function touch(){
+ const n=notes.find(x=>x.id===cur);if(!n)return;
+ n.title=$('#t').value;n.body=$('#b').value;n.updated=Date.now();
+ save();setDirty(true);renderList();clearTimeout(timer);timer=setTimeout(sync,3000);
+}
+$('#t').oninput=$('#b').oninput=touch;
+$('#q').oninput=renderList;
+$('#new').onclick=()=>{const n={id:crypto.randomUUID(),title:'',body:'',updated:Date.now()};notes.push(n);save();setDirty(true);openNote(n.id);$('#t').focus()};
+$('#back').onclick=closeNote;
+$('#del').onclick=()=>{if(!confirm('이 메모를 삭제할까요?'))return;
+ const n=notes.find(x=>x.id===cur);n.deleted=true;n.title=n.body='';n.updated=Date.now();
+ save();setDirty(true);closeNote();clearTimeout(timer);timer=setTimeout(sync,1000)};
+
+/* ---- 병합: 메모별로 최근 수정본이 이김, 삭제는 표식으로 남겼다가 30일 후 정리 ---- */
+function merge(remote){
+ const m=new Map(notes.map(n=>[n.id,n]));
+ for(const n of remote){const l=m.get(n.id);if(!l||n.updated>l.updated)m.set(n.id,n)}
+ const cut=Date.now()-30*864e5;
+ notes=[...m.values()].filter(n=>!(n.deleted&&n.updated<cut));
+}
+async function g(url,opt={}){
+ const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+tok,...(opt.headers||{})}});
+ if(r.status===401){tok=null;ls('tok',null);uiAuth();throw new Error('auth')}
+ if(!r.ok)throw new Error(String(r.status));
+ return r;
+}
+async function sync(){
+ if(!tok||syncing||!navigator.onLine)return;
+ if(Date.now()>exp){tok=null;ls('tok',null);uiAuth();return}
+ syncing=true;setSt('동기화 중…');
+ try{
+  if(!fileId){
+   const r=await(await g(`${API}/files?spaces=appDataFolder&q=${encodeURIComponent(`name='${FN}'`)}&fields=files(id)`)).json();
+   fileId=r.files[0]&&r.files[0].id;if(fileId)ls('fid',fileId);
+  }
+  if(fileId){
+   try{const r=await(await g(`${API}/files/${fileId}?alt=media`)).json();merge(r.notes||[])}
+   catch(e){if(e.message==='404'){fileId=null;ls('fid',null)}else throw e}
+  }
+  if(dirty||!fileId){
+   setDirty(false);
+   const data=JSON.stringify({notes});
+   if(fileId)await g(`${UP}/files/${fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:data});
+   else{
+    const bd='b'+Date.now(),meta=JSON.stringify({name:FN,parents:['appDataFolder']});
+    const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
+    const r=await(await g(`${UP}/files?uploadType=multipart&fields=id`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body})).json();
+    fileId=r.id;ls('fid',fileId);
+   }
+  }
+  save();renderList();
+  if(document.activeElement!==$('#t')&&document.activeElement!==$('#b'))fill();
+  setSt('동기화됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){if(e.message!=='auth'){setDirty(true);setSt('동기화 실패 (자동 재시도)')}}
+ finally{syncing=false}
+}
+
+/* ---- 구글 로그인 (토큰은 약 1시간 유효, 만료되면 "동기화 연결" 버튼) ---- */
+function initAuth(){
+ client=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{
+  if(!r.access_token)return;
+  tok=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;
+  ls('tok',JSON.stringify({v:tok,exp}));ls('signed','1');$('#login').hidden=true;setDirty(true);sync()}});
+}
+$('#login').onclick=()=>{if(!client)return alert('구글 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.');
+ client.requestAccessToken({prompt:ls('signed')?'':'consent'})};
+
+addEventListener('online',()=>{uiAuth();sync()});
+addEventListener('offline',uiAuth);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(sync,60000);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+renderList();fill();uiAuth();if(tok)sync();
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="initAuth()"></script>
+</body>
+</html>

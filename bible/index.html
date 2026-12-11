@@ -1,1 +1,236 @@
-iuiu
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>성경 읽기 & 메모</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#8a5a2b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf7f0;--card:#fff;--text:#2b2620;--muted:#7a7165;--line:#e6dfd0;--accent:#8a5a2b;--hl:#f6e7c8;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#262320;--text:#ece5d8;--muted:#a39a8a;--line:#3a352e;--accent:#d9a566;--hl:#4a3b22;}}
+:root[data-theme="dark"]{--bg:#1c1a17;--card:#262320;--text:#ece5d8;--muted:#a39a8a;--line:#3a352e;--accent:#d9a566;--hl:#4a3b22;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;line-height:1.8}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:1.05rem;margin:0 auto 0 0;color:var(--accent)}
+select,button,textarea,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1100px;margin:0 auto;align-items:start}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+@media(min-width:761px){#right{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+h2{font-size:1rem;margin:0 0 10px;color:var(--accent)}
+.v{padding:4px 8px;border-radius:6px;cursor:pointer}
+.v:hover{background:var(--hl)}.v.sel{background:var(--hl);outline:1px solid var(--accent)}
+.n{font-size:.7rem;color:var(--accent);vertical-align:super;margin-right:4px;font-weight:700}
+.dot{color:var(--accent);margin-left:4px}
+.tr{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:0 0 10px}
+.tr small{display:block;color:var(--muted);font-size:.75rem;letter-spacing:.05em}
+.zh{font-family:"Noto Serif SC","Songti SC","Noto Serif KR",serif;font-size:1.05rem}
+textarea{width:100%;min-height:130px;resize:vertical}
+.item{padding:8px 0;border-top:1px solid var(--line);font-size:.92rem;cursor:pointer}
+.muted{color:var(--muted);font-size:.85rem}
+#st{font-size:.75rem;color:var(--muted)}
+mark{background:var(--hl);color:inherit;border-radius:3px;outline:1px solid var(--accent)}
+.foot{max-width:1068px;margin:0 auto 24px;padding:0 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 성경 읽기 & 메모</h1>
+  <select id="bk" aria-label="책"></select>
+  <select id="ch" aria-label="장"></select>
+  <button id="pv" aria-label="이전 장">◀</button><button id="nx" aria-label="다음 장">▶</button>
+  <button id="all">내 메모 모음</button><button id="copy">메모 복사</button>
+  <button id="login" hidden>☁ 구글 로그인</button><span id="st"></span>
+  <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px">
+    <input id="q" type="search" placeholder="🔍 검색 (한글 · English · 中文 · 내 메모)" style="flex:1;min-width:170px">
+    <select id="th" aria-label="색상 테마"></select>
+    <button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button>
+  </div>
+</header>
+<main>
+  <section><h2 id="ct">불러오는 중…</h2><div id="text"></div></section>
+  <section id="right"></section>
+</main>
+<p class="foot muted">한글 개역한글판(1961, 대한성서공회) · English KJV · 中文 和合本(간체 변환). 모두 저작권이 만료된 공개 영역 본문입니다. 데이터: github.com/crizin/bible-db, scrollmapper/bible_databases</p>
+<script>
+const URLS={ko:"data/ko.json",en:"data/en.json",zh:"data/zh.json"};
+const D={ko:null,en:null,zh:null},T={};
+let b=0,c=0,sv=null,notes={},store={},tok=null,exp=0,fileId=null,dirty=false,syncing=false,client=null,syncT=null,su=0,showAll=false,showS=false,th=-1,fs=16,SQ="";
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const K=(i,j,v)=>`n_${i+1}_${j+1}_${v+1}`;
+const parse=k=>k.split("_").slice(1).map(Number);
+const getJ=async k=>{const r=await fetch(URLS[k]);if(!r.ok)throw 0;return (await r.json()).v};
+const setSt=t=>{$("st").textContent=t};
+/* 테마 20종: 이름, 배경, 카드, 글자, 흐린글자, 선, 강조, 하이라이트 */
+const TH=[
+["아이보리","#faf7f0","#ffffff","#2b2620","#7a7165","#e6dfd0","#8a5a2b","#f6e7c8"],
+["새하얀","#f5f5f5","#ffffff","#222222","#6b6b6b","#e2e2e2","#2563eb","#dbe7ff"],
+["세이지","#f1f5ee","#fbfdf9","#26301f","#6b7a60","#d9e3d1","#4a7a3a","#dcebd0"],
+["하늘","#eef5fb","#ffffff","#1f2d3a","#647789","#d5e2ee","#2b6cb0","#d6e8f7"],
+["라벤더","#f4f1fa","#ffffff","#2d2640","#7a7090","#e2dcf0","#6d4fc2","#e6defa"],
+["로즈","#fbf1f2","#ffffff","#3a2226","#8a6a70","#f0dcdf","#b83a55","#f9dce2"],
+["복숭아","#fff3ea","#fffaf6","#3a2a1f","#8a7160","#f2dccb","#d2691e","#fde0c8"],
+["민트","#eefaf6","#ffffff","#1d3330","#5f8079","#d2ece4","#12806b","#cdf1e6"],
+["레몬","#fffbe6","#fffef5","#34310f","#80794a","#efe8b8","#a08a00","#f8f0b0"],
+["세피아","#f3e9d7","#fbf4e6","#3b2f1e","#85735a","#e0d2b6","#7a4a1c","#ead7b0"],
+["종이회색","#ebeae6","#f6f5f2","#2a2a28","#76746e","#d8d6cf","#555555","#dcdad2"],
+["다크 브라운","#1c1a17","#262320","#ece5d8","#a39a8a","#3a352e","#d9a566","#4a3b22"],
+["미드나잇","#0f1420","#161c2c","#e3e9f5","#8e9bb5","#26304a","#6ea8fe","#1e2d4d"],
+["블랙 (OLED)","#000000","#0d0d0d","#e8e8e8","#9a9a9a","#262626","#f0b429","#2a2208"],
+["숲","#121a14","#1a251c","#dfeadf","#8fa593","#2a3a2d","#7bc47f","#25402a"],
+["와인","#1d1015","#2a161d","#f1dfe3","#b08e98","#42242e","#e0607e","#4a1f2c"],
+["보라밤","#17121f","#211a2d","#ebe4f7","#a698c0","#352b48","#b794f6","#3a2c58"],
+["바다","#0c1a1f","#12262d","#dcf0f3","#80a7b0","#1f3b44","#4fd1c5","#17454a"],
+["석탄","#1f2023","#2a2b2f","#e6e6e8","#9b9ba2","#3b3c42","#ff8a65","#4a3228"],
+["노을","#1f1410","#2b1c15","#f6e5d8","#b99880","#47301f","#ff9f5a","#573418"]];
+const VARS=["--bg","--card","--text","--muted","--line","--accent","--hl"];
+$("th").innerHTML='<option value="-1">🌗 자동 (기기 설정)</option>'+TH.map((t,i)=>`<option value="${i}">${i+1}. ${t[0]}</option>`).join("");
+function paint(){const s=document.documentElement.style;VARS.forEach((v,i)=>th<0?s.removeProperty(v):s.setProperty(v,TH[th][i+1]));s.fontSize=fs+"px";$("th").value=th}
+function applySet(o){if(!o)return;if(typeof o.th==="number"&&o.th>=-1&&o.th<TH.length)th=o.th;if(o.fs>=12&&o.fs<=34)fs=o.fs;paint()}
+function saveSet(){paint();su=Date.now();try{localStorage.setItem("bb_set",JSON.stringify({th,fs,u:su}))}catch(e){}markDirty()}
+function mergeSet(o){if(o&&o.u>su){su=o.u;applySet(o);try{localStorage.setItem("bb_set",JSON.stringify({th,fs,u:su}))}catch(e){}}}
+try{const o=JSON.parse(localStorage.getItem("bb_set")||"null");if(o){su=o.u||0;applySet(o)}}catch(e){}
+paint();
+$("th").onchange=e=>{th=+e.target.value;saveSet()};
+$("fm").onclick=()=>{fs=Math.max(12,fs-2);saveSet()};
+$("fp").onclick=()=>{fs=Math.min(34,fs+2);saveSet()};
+/* 검색 */
+function hl(t,q){const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+function doSearch(){SQ=$("q").value.trim();if(!SQ||!D.ko){showS=false;renderRight();return}showS=true;showAll=false;renderRight()}
+function renderSearch(){
+  const q=SQ,ql=q.toLowerCase(),r=$("right");
+  const lang=/[가-힣ㄱ-ㅎ]/.test(q)?"ko":/[A-Za-z]/.test(q)?"en":/[\u4e00-\u9fff]/.test(q)?"zh":"ko";
+  const nm={ko:"한글",en:"English",zh:"中文"}[lang];
+  if(!D[lang]){r.innerHTML=`<p class="muted">${nm} 본문을 불러오는 중입니다. 잠시 후 다시 검색해 주세요.</p>`;return}
+  const res=[],MAX=150;let more=false;
+  D[lang].forEach((bk,i)=>bk.c.forEach((ch,j)=>ch.forEach((t,k)=>{if(!t||!t.toLowerCase().includes(ql))return;if(res.length>=MAX){more=true;return}res.push([i,j,k,t])})));
+  const nr=Object.keys(notes).map(parse).filter(x=>notes[`n_${x.join("_")}`].toLowerCase().includes(ql)).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+  const row=(i,j,k,html,tag)=>`<div class="item" data-b="${i}" data-c="${j}" data-v="${k}"><b>${tag||""}${esc(D.ko[i].k)} ${j+1}:${k+1}</b> ${html}</div>`;
+  r.innerHTML=`<h2>“${esc(q)}” 검색 (${nm} ${res.length}${more?"+":""}건${nr.length?`, 메모 ${nr.length}건`:""})</h2>`+
+    nr.map(x=>row(x[0]-1,x[1]-1,x[2]-1,hl(notes[`n_${x.join("_")}`],q).replace(/\n/g,"<br>"),"📝 ")).join("")+
+    res.map(x=>row(x[0],x[1],x[2],hl(x[3],q))).join("")+
+    (more?`<p class="muted">처음 ${MAX}건만 표시합니다. 검색어를 더 구체적으로 입력해 보세요.</p>`:"")+
+    (!res.length&&!nr.length?'<p class="muted">검색 결과가 없습니다.</p>':"");
+}
+$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
+$("q").oninput=e=>{if(!e.target.value&&showS){showS=false;renderRight()}};
+
+function fillCh(){$("ch").innerHTML=D.ko[b].c.map((_,i)=>`<option value="${i}">${i+1}장</option>`).join("");$("bk").value=b;$("ch").value=c}
+function go(nb,nc,nv=null){b=nb;c=nc;sv=nv;showAll=false;showS=false;try{localStorage.setItem("bn_pos",b+","+c)}catch(e){}fillCh();renderLeft();renderRight();if(nv===null)window.scrollTo(0,0)}
+function step(d){let nb=b,nc=c+d;if(nc<0){if(!nb)return;nb--;nc=D.ko[nb].c.length-1}else if(nc>=D.ko[nb].c.length){if(nb>=D.ko.length-1)return;nb++;nc=0}go(nb,nc)}
+
+function renderLeft(){
+  const vs=D.ko[b].c[c];
+  $("ct").textContent=`${D.ko[b].k} ${c+1}장`;
+  $("text").innerHTML=vs.map((t,i)=>`<div class="v${sv===i?" sel":""}" data-i="${i}"><span class="n">${i+1}</span>${t?esc(t):'<span class="muted">(본문 없음)</span>'}<span class="dot">${notes[K(b,c,i)]?"●":""}</span></div>`).join("");
+}
+function fillTr(){
+  const e=$("en"),z=$("zh");if(!e)return;
+  e.textContent=D.en?(D.en[b].c[c][sv]||"(본문 없음)"):"불러오는 중…";
+  z.textContent=D.zh?(D.zh[b].c[c][sv]||"(본문 없음)"):"불러오는 중…";
+}
+function renderRight(){
+  const r=$("right");
+  if(showS)return renderSearch();
+  if(showAll){r.innerHTML='<h2>내 메모 전체</h2><div id="list"></div>';return renderList()}
+  if(sv===null){r.innerHTML='<p class="muted">왼쪽에서 구절을 누르면 영어·중국어 본문과 메모 칸이 나타납니다.</p><div id="list"></div>';return renderList()}
+  const key=K(b,c,sv);
+  r.innerHTML=`<h2>${esc(D.ko[b].k)} ${c+1}:${sv+1}</h2><div class="tr"><small>ENGLISH · KJV</small><span id="en"></span></div><div class="tr zh"><small>中文 · 和合本</small><span id="zh"></span></div><h2 style="margin-top:14px">내 메모</h2><textarea id="memo" placeholder="묵상, 질문, 적용할 점을 적어 보세요"></textarea><div id="list"></div>`;
+  fillTr();
+  const m=$("memo");m.value=notes[key]||"";
+  m.oninput=()=>{if(m.value)notes[key]=m.value;else delete notes[key];persist(key,m.value);refreshUI()};
+  renderList();
+}
+function renderList(){
+  const L=$("list");if(!L)return;
+  let ks=Object.keys(notes).map(parse).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
+  if(!showAll)ks=ks.filter(x=>x[0]===b+1&&x[1]===c+1);
+  L.innerHTML=(ks.length&&!showAll?`<h2 style="margin-top:18px">이 장의 메모 (${ks.length})</h2>`:"")+
+    (ks.length?ks.map(x=>`<div class="item" data-b="${x[0]-1}" data-c="${x[1]-1}" data-v="${x[2]-1}"><b>${showAll?esc(D.ko[x[0]-1].k)+" "+x[1]+":"+x[2]:x[2]+"절"}</b> ${esc(notes[`n_${x[0]}_${x[1]}_${x[2]}`]).replace(/\n/g,"<br>")}</div>`).join(""):(showAll?'<p class="muted">아직 메모가 없습니다.</p>':""));
+}
+function refreshUI(){
+  document.querySelectorAll(".v").forEach(e=>{e.querySelector(".dot").textContent=notes[K(b,c,+e.dataset.i)]?"●":""});
+  renderList();
+}
+/* ---------- 구글 드라이브 동기화 (메모앱과 같은 방식) ---------- */
+const CLIENT_ID='830536067649-t971nbrj782q9s72dg0iitfavg6v5eue.apps.googleusercontent.com';
+const SCOPE='https://www.googleapis.com/auth/drive.appdata',FN='bible-notes.json';
+const API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
+const ls=(k,v)=>v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+try{store=JSON.parse(ls('bb_notes')||'{}')}catch(e){}
+try{const t=JSON.parse(ls('bb_tok')||'null');if(t&&t.exp>Date.now()){tok=t.v;exp=t.exp}}catch(e){}
+fileId=ls('bb_fid');dirty=ls('bb_dirty')==='1';
+function rebuild(){notes={};for(const k in store){const o=store[k];if(!o.d&&o.t)notes[k]=o.t}}
+function saveLocal(){ls('bb_notes',JSON.stringify(store));ls('bb_dirty',dirty?'1':'0')}
+function markDirty(){dirty=true;saveLocal();clearTimeout(syncT);syncT=setTimeout(sync,1500)}
+function persist(key,val){store[key]={t:val,u:Date.now(),d:val?0:1};markDirty()}
+function merge(r){
+  const rn=(r&&r.notes)||{};for(const k in rn){const l=store[k];if(!l||rn[k].u>l.u)store[k]=rn[k]}
+  const cut=Date.now()-30*864e5;for(const k in store)if(store[k].d&&store[k].u<cut)delete store[k];
+  mergeSet(r&&r.set);rebuild();
+}
+function afterSync(){rebuild();refreshUI();renderLeft();const m=$("memo");if(m&&document.activeElement!==m&&sv!==null)m.value=notes[K(b,c,sv)]||""}
+function uiAuth(){$("login").hidden=!!tok;if(!tok)setSt(navigator.onLine?"로컬 저장 중 (동기화 꺼짐)":"오프라인")}
+async function g(url,opt={}){
+  const r=await fetch(url,{...opt,headers:{Authorization:"Bearer "+tok,...(opt.headers||{})}});
+  if(r.status===401){tok=null;ls("bb_tok",null);uiAuth();throw new Error("auth")}
+  if(!r.ok)throw new Error(String(r.status));return r;
+}
+async function sync(){
+  if(!tok||syncing||!navigator.onLine)return;
+  if(Date.now()>exp){tok=null;ls("bb_tok",null);uiAuth();return}
+  syncing=true;setSt("☁ 동기화 중…");
+  try{
+    if(!fileId){const r=await(await g(`${API}/files?spaces=appDataFolder&q=${encodeURIComponent(`name='${FN}'`)}&fields=files(id)`)).json();
+      fileId=r.files[0]&&r.files[0].id;if(fileId)ls("bb_fid",fileId)}
+    if(fileId){try{merge(await(await g(`${API}/files/${fileId}?alt=media`)).json())}
+      catch(e){if(e.message==="404"){fileId=null;ls("bb_fid",null)}else throw e}}
+    if(dirty||!fileId){
+      dirty=false;const data=JSON.stringify({notes:store,set:{th,fs,u:su}});
+      if(fileId)await g(`${UP}/files/${fileId}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:data});
+      else{const bd="b"+Date.now(),meta=JSON.stringify({name:FN,parents:["appDataFolder"]});
+        const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
+        const r=await(await g(`${UP}/files?uploadType=multipart&fields=id`,{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body})).json();
+        fileId=r.id;ls("bb_fid",fileId)}
+    }
+    saveLocal();afterSync();
+    setSt("☁ 동기화됨 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));
+  }catch(e){if(e.message!=="auth"){dirty=true;saveLocal();setSt("동기화 실패 (자동 재시도)")}}
+  finally{syncing=false}
+}
+function initAuth(){
+  client=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{
+    if(!r.access_token)return;tok=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;
+    ls("bb_tok",JSON.stringify({v:tok,exp}));ls("bb_signed","1");$("login").hidden=true;dirty=true;sync()}});
+}
+$("login").onclick=()=>{if(!client)return alert("구글 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.");
+  client.requestAccessToken({prompt:ls("bb_signed")?"":"consent"})};
+addEventListener("online",()=>{uiAuth();sync()});addEventListener("offline",uiAuth);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
+setInterval(sync,60000);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("text").onclick=e=>{const v=e.target.closest(".v");if(!v)return;sv=+v.dataset.i;showAll=false;showS=false;renderLeft();renderRight();const m=$("memo");if(m)m.focus()};
+$("right").onclick=e=>{const v=e.target.closest(".item");if(v)go(+v.dataset.b,+v.dataset.c,+v.dataset.v)};
+$("bk").onchange=e=>go(+e.target.value,0);
+$("ch").onchange=e=>go(b,+e.target.value);
+$("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);
+$("all").onclick=()=>{showAll=!showAll;showS=false;$("all").textContent=showAll?"본문으로":"내 메모 모음";if(!showAll)sv=sv;renderRight()};
+$("copy").onclick=async()=>{const out=Object.keys(notes).map(parse).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]).map(x=>`${D.ko[x[0]-1].k} ${x[1]}:${x[2]} ${notes[`n_${x.join("_")}`]}`).join("\n\n");
+  try{await navigator.clipboard.writeText(out||"메모가 없습니다");$("copy").textContent="복사됨 ✓"}catch(e){$("copy").textContent="복사 실패"}setTimeout(()=>$("copy").textContent="메모 복사",1500)};
+(async function(){
+  try{D.ko=await getJ("ko")}catch(e){$("ct").textContent="본문 파일을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";return}
+  $("bk").innerHTML=D.ko.map((x,i)=>`<option value="${i}">${esc(x.k)}</option>`).join("");
+  try{const p=(localStorage.getItem("bn_pos")||"").split(",").map(Number);if(D.ko[p[0]]&&D.ko[p[0]].c[p[1]]){b=p[0];c=p[1]}}catch(e){}
+  fillCh();renderLeft();renderRight();
+  getJ("en").then(v=>{D.en=v;fillTr()}).catch(()=>{});
+  getJ("zh").then(v=>{D.zh=v;fillTr()}).catch(()=>{});
+  rebuild();renderLeft();renderRight();uiAuth();if(tok)sync();
+})();
+</script>
+<script src="https://accounts.google.com/gsi/client" async onload="initAuth()"></script>
+</body>
+</html>

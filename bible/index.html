@@ -3,21 +3,45 @@
 <head>
 <meta charset="utf-8">
 <title>성경 읽기 & 메모</title>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#8a5a2b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR&family=Noto+Serif+KR&family=Nanum+Gothic&family=Nanum+Myeongjo&family=Nanum+Pen+Script&family=Jua&family=Noto+Sans+SC&family=Noto+Sans+TC&family=Noto+Serif+SC&family=Noto+Serif+TC&family=Noto+Serif&display=swap"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#8a5a2b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+:root{--f-ko:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--f-en:Tahoma,Verdana,"Segoe UI",sans-serif;--f-zh:"Noto Sans SC","Noto Sans TC","PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#faf7f0;--card:#fff;--text:#2b2620;--muted:#7a7165;--line:#e6dfd0;--accent:#8a5a2b;--hl:#f6e7c8;}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1a17;--card:#262320;--text:#ece5d8;--muted:#a39a8a;--line:#3a352e;--accent:#d9a566;--hl:#4a3b22;}}
 :root[data-theme="dark"]{--bg:#1c1a17;--card:#262320;--text:#ece5d8;--muted:#a39a8a;--line:#3a352e;--accent:#d9a566;--hl:#4a3b22;}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Serif KR","Nanum Myeongjo",Georgia,serif;line-height:1.8}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-ko);line-height:1.8}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
 h1{font-size:1.05rem;margin:0 auto 0 0;color:var(--accent)}
 select,button,textarea,input{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 button{cursor:pointer}button:hover{border-color:var(--accent)}
 main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1100px;margin:0 auto;align-items:start}
-@media(max-width:760px){main{grid-template-columns:1fr}}
+#row2{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;align-items:center}
+.mob{display:none}
+@media(max-width:760px){
+  h1{display:none}
+  .mob{display:inline-block}
+  #row2{display:none}#row2.open{display:flex}
+  body{display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
+  header{flex:0 0 auto;padding:8px 10px;gap:6px}
+  header select,header button{padding:5px 8px}
+  main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 10px;max-width:none;width:100%}
+  #ls{flex:1 1 0;min-height:0;overflow:auto;padding:10px 12px}
+  #ls h2{margin:0 0 6px}
+  #right{flex:0 0 auto;max-height:50%;overflow:auto;padding:10px 12px}
+  #right h2{margin:0 0 4px;font-size:.95rem}
+  .mh{display:none}
+  .tr{margin:0 0 6px}
+  #memo{min-height:62px;height:62px;resize:none;font-size:max(16px,1rem)}
+  header select,header button{font-size:14px;padding:4px 8px}
+  #pv,#nx{padding:4px 10px}
+  .v{padding:3px 6px;line-height:1.6}
+  #right{line-height:1.5;max-height:56%}
+  .tr{padding:0 0 0 10px;margin:0 0 6px}
+  .tr small{display:inline;margin-right:6px}
+  .foot{display:none}
+}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 @media(min-width:761px){#right{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 h2{font-size:1rem;margin:0 0 10px;color:var(--accent)}
@@ -27,7 +51,11 @@ h2{font-size:1rem;margin:0 0 10px;color:var(--accent)}
 .dot{color:var(--accent);margin-left:4px}
 .tr{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:0 0 10px}
 .tr small{display:block;color:var(--muted);font-size:.75rem;letter-spacing:.05em}
-.zh{font-family:"Noto Serif SC","Songti SC","Noto Serif KR",serif;font-size:1.05rem}
+.zh{font-family:var(--f-zh);font-size:1.05rem}
+#en{font-family:var(--f-en)}
+[hidden]{display:none!important}
+.pn{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex-basis:100%}
+.dl{float:right;margin-left:8px;padding:0 8px;line-height:1.5}
 textarea{width:100%;min-height:130px;resize:vertical}
 .item{padding:8px 0;border-top:1px solid var(--line);font-size:.92rem;cursor:pointer}
 .muted{color:var(--muted);font-size:.85rem}
@@ -39,31 +67,54 @@ mark{background:var(--hl);color:inherit;border-radius:3px;outline:1px solid var(
 <body>
 <header>
   <h1>📖 성경 읽기 & 메모</h1>
+  <select id="tm" aria-label="구약/신약"><option value="0">구약</option><option value="1">신약</option></select>
   <select id="bk" aria-label="책"></select>
   <select id="ch" aria-label="장"></select>
   <button id="pv" aria-label="이전 장">◀</button><button id="nx" aria-label="다음 장">▶</button>
-  <button id="all">내 메모 모음</button><button id="copy">메모 복사</button>
-  <button id="login" hidden>☁ 구글 로그인</button><span id="st"></span>
-  <div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px">
+  <button id="login" hidden>☁ 구글 로그인</button>
+  <button id="mo" class="mob" aria-label="검색·설정 열기">⋯</button>
+  <div id="row2">
     <input id="q" type="search" placeholder="🔍 검색 (한글 · English · 中文 · 내 메모)" style="flex:1;min-width:170px">
     <select id="th" aria-label="색상 테마"></select>
     <button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button>
+    <button id="fg">🔤 글꼴</button>
+    <button id="all">내 메모 모음</button><button id="copy">메모 복사</button>
+    <span id="st"></span>
+    <div id="fpn" class="pn" hidden>
+      <label class="muted">한글 <select id="sfk"></select></label>
+      <label class="muted">English <select id="sfe"></select></label>
+      <label class="muted">中文 <select id="sfz"></select></label>
+      <div class="muted" style="flex-basis:100%">한글 본문: <b id="kn">개역한글</b>
+        <button id="kimp">📥 내 한글 성경 불러오기</button><button id="krst">↩ 기본으로</button>
+        <input id="kfile" type="file" accept=".json,application/json" hidden>
+        <div>불러온 파일은 이 기기와 내 구글 드라이브(앱 전용 폴더)에만 저장되고, 공개 저장소에는 올라가지 않습니다.</div></div>
+    </div>
   </div>
 </header>
 <main>
-  <section><h2 id="ct">불러오는 중…</h2><div id="text"></div></section>
+  <section id="ls"><h2 id="ct">불러오는 중…</h2><div id="text"></div></section>
   <section id="right"></section>
 </main>
-<p class="foot muted">한글 개역한글판(1961, 대한성서공회) · English KJV · 中文 和合本(간체 변환). 모두 저작권이 만료된 공개 영역 본문입니다. 데이터: github.com/crizin/bible-db, scrollmapper/bible_databases</p>
+<p class="foot muted">한글 기본 개역한글판(1961, 대한성서공회) · English KJV · 中文 和合本(간체 변환). 모두 저작권이 만료된 공개 영역 본문입니다. 데이터: github.com/crizin/bible-db, scrollmapper/bible_databases</p>
 <script>
 const URLS={ko:"data/ko.json",en:"data/en.json",zh:"data/zh.json"};
-const D={ko:null,en:null,zh:null},T={};
-let b=0,c=0,sv=null,notes={},store={},tok=null,exp=0,fileId=null,dirty=false,syncing=false,client=null,syncT=null,su=0,showAll=false,showS=false,th=-1,fs=16,SQ="";
+const NT=39,D={ko:null,en:null,zh:null},T={};
+let b=0,c=0,sv=null,notes={},store={},tok=null,exp=0,fileId=null,dirty=false,syncing=false,client=null,syncT=null,su=0,showAll=false,showS=false,th=-1,fs=16,fk=0,fe=0,fz=0,SQ="";
 const $=id=>document.getElementById(id);
 const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const K=(i,j,v)=>`n_${i+1}_${j+1}_${v+1}`;
 const parse=k=>k.split("_").slice(1).map(Number);
 const getJ=async k=>{const r=await fetch(URLS[k]);if(!r.ok)throw 0;return (await r.json()).v};
+/* ---- 내 한글 성경 (개인용 파일): 이 기기(IndexedDB) + 내 구글 드라이브 앱 전용 폴더 ---- */
+let KON="개역한글",pulled=false;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("bible_private",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbOp=(m,k,v)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction("f",m==="get"?"readonly":"readwrite"),o=t.objectStore("f"),q=m==="get"?o.get(k):m==="put"?o.put(v,k):o.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+const idbGet=k=>idbOp("get",k),idbSet=(k,v)=>idbOp("put",k,v),idbDel=k=>idbOp("del",k);
+const okKo=j=>!!(j&&Array.isArray(j.v)&&j.v.length===66&&j.v.every(x=>x&&x.k&&Array.isArray(x.c))&&j.v.reduce((n,x)=>n+x.c.reduce((m,ch)=>m+ch.length,0),0)>30000);
+async function loadKo(){
+  try{const j=await idbGet("ko");if(okKo(j)){KON=j.name||"내 한글 성경";return j.v}}catch(e){}
+  KON="개역한글";return getJ("ko");
+}
 const setSt=t=>{$("st").textContent=t};
 /* 테마 20종: 이름, 배경, 카드, 글자, 흐린글자, 선, 강조, 하이라이트 */
 const TH=[
@@ -89,15 +140,22 @@ const TH=[
 ["노을","#1f1410","#2b1c15","#f6e5d8","#b99880","#47301f","#ff9f5a","#573418"]];
 const VARS=["--bg","--card","--text","--muted","--line","--accent","--hl"];
 $("th").innerHTML='<option value="-1">🌗 자동 (기기 설정)</option>'+TH.map((t,i)=>`<option value="${i}">${i+1}. ${t[0]}</option>`).join("");
-function paint(){const s=document.documentElement.style;VARS.forEach((v,i)=>th<0?s.removeProperty(v):s.setProperty(v,TH[th][i+1]));s.fontSize=fs+"px";$("th").value=th}
-function applySet(o){if(!o)return;if(typeof o.th==="number"&&o.th>=-1&&o.th<TH.length)th=o.th;if(o.fs>=12&&o.fs<=34)fs=o.fs;paint()}
-function saveSet(){paint();su=Date.now();try{localStorage.setItem("bb_set",JSON.stringify({th,fs,u:su}))}catch(e){}markDirty()}
-function mergeSet(o){if(o&&o.u>su){su=o.u;applySet(o);try{localStorage.setItem("bb_set",JSON.stringify({th,fs,u:su}))}catch(e){}}}
+const FK=[["고딕 (기본)",'"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif'],["맑은 고딕",'"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif'],["나눔고딕",'"Nanum Gothic","Noto Sans KR",sans-serif'],["명조",'"Noto Serif KR","Nanum Myeongjo",serif'],["나눔명조",'"Nanum Myeongjo","Noto Serif KR",serif'],["나눔 펜",'"Nanum Pen Script",cursive'],["주아",'"Jua","Noto Sans KR",sans-serif'],["고정폭",'"D2Coding",Consolas,monospace']];
+const FE=[["Tahoma (기본)",'Tahoma,Verdana,"Segoe UI",sans-serif'],["Verdana",'Verdana,Tahoma,sans-serif'],["Arial",'Arial,Helvetica,sans-serif'],["Segoe UI",'"Segoe UI",Roboto,"Helvetica Neue",sans-serif'],["Georgia",'Georgia,"Times New Roman",serif'],["Times New Roman",'"Times New Roman",Times,serif'],["Noto Serif",'"Noto Serif",Georgia,serif'],["Courier New",'"Courier New",monospace']];
+const FZ=[["Noto Sans SC/TC (기본)",'"Noto Sans SC","Noto Sans TC","PingFang SC","Microsoft YaHei",sans-serif'],["PingFang (苹方)",'"PingFang SC","PingFang TC","Hiragino Sans GB","Noto Sans SC",sans-serif'],["Microsoft YaHei (微软雅黑)",'"Microsoft YaHei","微软雅黑","Noto Sans SC",sans-serif'],["Microsoft JhengHei (微軟正黑體)",'"Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif'],["黑体 (SimHei)",'"Heiti SC","SimHei","Noto Sans SC",sans-serif'],["宋体 (Songti/SimSun)",'"Songti SC","SimSun","Noto Serif SC",serif'],["Noto Serif SC/TC",'"Noto Serif SC","Noto Serif TC","Songti SC",serif'],["楷体 (KaiTi)",'"Kaiti SC","KaiTi","STKaiti","Noto Serif SC",serif']];
+[["sfk",FK],["sfe",FE],["sfz",FZ]].forEach(([id,A])=>{$(id).innerHTML=A.map((f,i)=>`<option value="${i}">${f[0]}</option>`).join("")});
+function paint(){const s=document.documentElement.style;s.setProperty("--f-ko",FK[fk][1]);s.setProperty("--f-en",FE[fe][1]);s.setProperty("--f-zh",FZ[fz][1]);$("sfk").value=fk;$("sfe").value=fe;$("sfz").value=fz;VARS.forEach((v,i)=>th<0?s.removeProperty(v):s.setProperty(v,TH[th][i+1]));s.fontSize=fs+"px";$("th").value=th}
+function applySet(o){if(!o)return;if(typeof o.th==="number"&&o.th>=-1&&o.th<TH.length)th=o.th;if(o.fs>=12&&o.fs<=34)fs=o.fs;if(FK[o.fk])fk=o.fk;if(FE[o.fe])fe=o.fe;if(FZ[o.fz])fz=o.fz;paint()}
+const gs=()=>({th,fs,fk,fe,fz,u:su});
+function saveSet(){paint();su=Date.now();try{localStorage.setItem("bb_set",JSON.stringify(gs()))}catch(e){}markDirty()}
+function mergeSet(o){if(o&&o.u>su){su=o.u;applySet(o);try{localStorage.setItem("bb_set",JSON.stringify(gs()))}catch(e){}}}
 try{const o=JSON.parse(localStorage.getItem("bb_set")||"null");if(o){su=o.u||0;applySet(o)}}catch(e){}
 paint();
 $("th").onchange=e=>{th=+e.target.value;saveSet()};
 $("fm").onclick=()=>{fs=Math.max(12,fs-2);saveSet()};
 $("fp").onclick=()=>{fs=Math.min(34,fs+2);saveSet()};
+$("sfk").onchange=e=>{fk=+e.target.value;saveSet()};$("sfe").onchange=e=>{fe=+e.target.value;saveSet()};$("sfz").onchange=e=>{fz=+e.target.value;saveSet()};
+$("fg").onclick=()=>{$("fpn").hidden=!$("fpn").hidden};
 /* 검색 */
 function hl(t,q){const i=t.toLowerCase().indexOf(q.toLowerCase());return i<0?esc(t):esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
 function doSearch(){SQ=$("q").value.trim();if(!SQ||!D.ko){showS=false;renderRight();return}showS=true;showAll=false;renderRight()}
@@ -119,13 +177,14 @@ function renderSearch(){
 $("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
 $("q").oninput=e=>{if(!e.target.value&&showS){showS=false;renderRight()}};
 
-function fillCh(){$("ch").innerHTML=D.ko[b].c.map((_,i)=>`<option value="${i}">${i+1}장</option>`).join("");$("bk").value=b;$("ch").value=c}
-function go(nb,nc,nv=null){b=nb;c=nc;sv=nv;showAll=false;showS=false;try{localStorage.setItem("bn_pos",b+","+c)}catch(e){}fillCh();renderLeft();renderRight();if(nv===null)window.scrollTo(0,0)}
+function fillBk(){const t=b>=NT?1:0;$("tm").value=t;$("bk").innerHTML=D.ko.map((x,i)=>(i>=NT?1:0)===t?`<option value="${i}">${esc(x.k)}</option>`:"").join("");$("bk").value=b}
+function fillCh(){fillBk();$("ch").innerHTML=D.ko[b].c.map((_,i)=>`<option value="${i}">${i+1}장</option>`).join("");$("bk").value=b;$("ch").value=c}
+function go(nb,nc,nv=null){b=nb;c=nc;sv=nv;showAll=false;showS=false;try{localStorage.setItem("bn_pos",b+","+c)}catch(e){}fillCh();renderLeft();renderRight();if(nv===null){window.scrollTo(0,0);$("ls").scrollTop=0}}
 function step(d){let nb=b,nc=c+d;if(nc<0){if(!nb)return;nb--;nc=D.ko[nb].c.length-1}else if(nc>=D.ko[nb].c.length){if(nb>=D.ko.length-1)return;nb++;nc=0}go(nb,nc)}
 
 function renderLeft(){
   const vs=D.ko[b].c[c];
-  $("ct").textContent=`${D.ko[b].k} ${c+1}장`;
+  $("ct").innerHTML=`${esc(D.ko[b].k)} ${c+1}장 <span class="muted">· ${esc(KON)}</span>`;
   $("text").innerHTML=vs.map((t,i)=>`<div class="v${sv===i?" sel":""}" data-i="${i}"><span class="n">${i+1}</span>${t?esc(t):'<span class="muted">(본문 없음)</span>'}<span class="dot">${notes[K(b,c,i)]?"●":""}</span></div>`).join("");
 }
 function fillTr(){
@@ -139,10 +198,11 @@ function renderRight(){
   if(showAll){r.innerHTML='<h2>내 메모 전체</h2><div id="list"></div>';return renderList()}
   if(sv===null){r.innerHTML='<p class="muted">왼쪽에서 구절을 누르면 영어·중국어 본문과 메모 칸이 나타납니다.</p><div id="list"></div>';return renderList()}
   const key=K(b,c,sv);
-  r.innerHTML=`<h2>${esc(D.ko[b].k)} ${c+1}:${sv+1}</h2><div class="tr"><small>ENGLISH · KJV</small><span id="en"></span></div><div class="tr zh"><small>中文 · 和合本</small><span id="zh"></span></div><h2 style="margin-top:14px">내 메모</h2><textarea id="memo" placeholder="묵상, 질문, 적용할 점을 적어 보세요"></textarea><div id="list"></div>`;
+  r.innerHTML=`<h2>${esc(D.ko[b].k)} ${c+1}:${sv+1}<button id="mdel" style="float:right;padding:2px 8px;font-size:13px">🗑 메모 삭제</button></h2><div class="tr"><small>ENGLISH · KJV</small><span id="en"></span></div><div class="tr zh"><small>中文 · 和合本</small><span id="zh"></span></div><h2 class="mh" style="margin-top:14px">내 메모</h2><textarea id="memo" placeholder="묵상, 질문, 적용할 점을 적어 보세요"></textarea><div id="list"></div>`;
   fillTr();
   const m=$("memo");m.value=notes[key]||"";
   m.oninput=()=>{if(m.value)notes[key]=m.value;else delete notes[key];persist(key,m.value);refreshUI()};
+  $("mdel").onclick=()=>{if(!notes[key])return;if(confirm("이 구절의 메모를 삭제할까요?"))delNote(key)};
   renderList();
 }
 function renderList(){
@@ -150,8 +210,9 @@ function renderList(){
   let ks=Object.keys(notes).map(parse).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]);
   if(!showAll)ks=ks.filter(x=>x[0]===b+1&&x[1]===c+1);
   L.innerHTML=(ks.length&&!showAll?`<h2 style="margin-top:18px">이 장의 메모 (${ks.length})</h2>`:"")+
-    (ks.length?ks.map(x=>`<div class="item" data-b="${x[0]-1}" data-c="${x[1]-1}" data-v="${x[2]-1}"><b>${showAll?esc(D.ko[x[0]-1].k)+" "+x[1]+":"+x[2]:x[2]+"절"}</b> ${esc(notes[`n_${x[0]}_${x[1]}_${x[2]}`]).replace(/\n/g,"<br>")}</div>`).join(""):(showAll?'<p class="muted">아직 메모가 없습니다.</p>':""));
+    (ks.length?ks.map(x=>`<div class="item" data-b="${x[0]-1}" data-c="${x[1]-1}" data-v="${x[2]-1}"><b>${showAll?esc(D.ko[x[0]-1].k)+" "+x[1]+":"+x[2]:x[2]+"절"}</b> ${esc(notes[`n_${x[0]}_${x[1]}_${x[2]}`]).replace(/\n/g,"<br>")} <button class="dl" data-k="n_${x[0]}_${x[1]}_${x[2]}" aria-label="메모 삭제">✕</button></div>`).join(""):(showAll?'<p class="muted">아직 메모가 없습니다.</p>':""));
 }
+function delNote(key){delete notes[key];persist(key,"");const m=$("memo");if(m&&sv!==null&&key===K(b,c,sv))m.value="";refreshUI()}
 function refreshUI(){
   document.querySelectorAll(".v").forEach(e=>{e.querySelector(".dot").textContent=notes[K(b,c,+e.dataset.i)]?"●":""});
   renderList();
@@ -190,18 +251,50 @@ async function sync(){
     if(fileId){try{merge(await(await g(`${API}/files/${fileId}?alt=media`)).json())}
       catch(e){if(e.message==="404"){fileId=null;ls("bb_fid",null)}else throw e}}
     if(dirty||!fileId){
-      dirty=false;const data=JSON.stringify({notes:store,set:{th,fs,u:su}});
+      dirty=false;const data=JSON.stringify({notes:store,set:gs()});
       if(fileId)await g(`${UP}/files/${fileId}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:data});
       else{const bd="b"+Date.now(),meta=JSON.stringify({name:FN,parents:["appDataFolder"]});
         const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
         const r=await(await g(`${UP}/files?uploadType=multipart&fields=id`,{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body})).json();
         fileId=r.id;ls("bb_fid",fileId)}
     }
-    saveLocal();afterSync();
+    saveLocal();afterSync();if(!pulled){pulled=true;pullPrivate()}
     setSt("☁ 동기화됨 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){if(e.message!=="auth"){dirty=true;saveLocal();setSt("동기화 실패 (자동 재시도)")}}
   finally{syncing=false}
 }
+const PQ=encodeURIComponent("name='ko-private.json'");
+async function findPrivate(){const r=await(await g(`${API}/files?spaces=appDataFolder&q=${PQ}&fields=files(id)`)).json();return r.files[0]&&r.files[0].id}
+async function pullPrivate(){
+  try{if(await idbGet("ko"))return;const id=await findPrivate();if(!id)return;
+    const j=await(await g(`${API}/files/${id}?alt=media`)).json();if(!okKo(j))return;
+    await idbSet("ko",j);location.reload()}catch(e){}
+}
+async function pushPrivate(j){
+  const id=await findPrivate(),data=JSON.stringify(j);
+  if(id){await g(`${UP}/files/${id}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:data});return}
+  const bd="b"+Date.now(),meta=JSON.stringify({name:"ko-private.json",parents:["appDataFolder"]});
+  const body=`--${bd}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`;
+  await g(`${UP}/files?uploadType=multipart&fields=id`,{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body});
+}
+async function dropPrivate(){const id=await findPrivate();if(id)await g(`${API}/files/${id}`,{method:"DELETE"})}
+$("kimp").onclick=()=>$("kfile").click();
+$("kfile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!okKo(j))throw new Error("형식이 맞지 않습니다 (66권, 3만 절 이상이어야 합니다)");
+    if(!j.name)j.name="내 한글 성경";
+    await idbSet("ko",j);
+    let note="";if(tok){try{await pushPrivate(j);note=" 내 구글 드라이브(앱 전용 폴더)에도 저장했습니다."}catch(x){note=" 드라이브 저장은 실패했습니다. 로그인 후 다시 불러오면 저장됩니다."}}
+    else note=" 로그인하면 다른 기기에서도 쓸 수 있도록 드라이브에 저장할 수 있습니다.";
+    alert("불러왔습니다: "+j.name+"."+note);location.reload()
+  }catch(err){alert("불러오기 실패: "+err.message)}
+};
+$("krst").onclick=async()=>{
+  if(!confirm("기본 한글 성경(개역한글)으로 되돌릴까요? 이 기기와 드라이브에 저장한 내 성경 파일이 삭제됩니다."))return;
+  try{await idbDel("ko")}catch(e){}
+  if(tok){try{await dropPrivate()}catch(e){}}
+  location.reload();
+};
 function initAuth(){
   client=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{
     if(!r.access_token)return;tok=r.access_token;exp=Date.now()+(r.expires_in-60)*1000;
@@ -213,8 +306,12 @@ addEventListener("online",()=>{uiAuth();sync()});addEventListener("offline",uiAu
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 setInterval(sync,60000);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-$("text").onclick=e=>{const v=e.target.closest(".v");if(!v)return;sv=+v.dataset.i;showAll=false;showS=false;renderLeft();renderRight();const m=$("memo");if(m)m.focus()};
-$("right").onclick=e=>{const v=e.target.closest(".item");if(v)go(+v.dataset.b,+v.dataset.c,+v.dataset.v)};
+$("text").onclick=e=>{const v=e.target.closest(".v");if(!v)return;const L=$("ls"),st=L.scrollTop;sv=+v.dataset.i;showAll=false;showS=false;renderLeft();renderRight();L.scrollTop=st;
+  const sel=document.querySelector(".v.sel");if(sel&&sel.scrollIntoView)sel.scrollIntoView({block:"nearest"});
+  const m=$("memo");if(m&&!matchMedia("(max-width:760px)").matches)m.focus()};
+$("mo").onclick=()=>$("row2").classList.toggle("open");
+$("right").onclick=e=>{const d=e.target.closest(".dl");if(d){if(confirm("이 메모를 삭제할까요?"))delNote(d.dataset.k);return}const v=e.target.closest(".item");if(v)go(+v.dataset.b,+v.dataset.c,+v.dataset.v)};
+$("tm").onchange=e=>go(+e.target.value?NT:0,0);
 $("bk").onchange=e=>go(+e.target.value,0);
 $("ch").onchange=e=>go(b,+e.target.value);
 $("pv").onclick=()=>step(-1);$("nx").onclick=()=>step(1);
@@ -222,7 +319,7 @@ $("all").onclick=()=>{showAll=!showAll;showS=false;$("all").textContent=showAll?
 $("copy").onclick=async()=>{const out=Object.keys(notes).map(parse).sort((x,y)=>x[0]-y[0]||x[1]-y[1]||x[2]-y[2]).map(x=>`${D.ko[x[0]-1].k} ${x[1]}:${x[2]} ${notes[`n_${x.join("_")}`]}`).join("\n\n");
   try{await navigator.clipboard.writeText(out||"메모가 없습니다");$("copy").textContent="복사됨 ✓"}catch(e){$("copy").textContent="복사 실패"}setTimeout(()=>$("copy").textContent="메모 복사",1500)};
 (async function(){
-  try{D.ko=await getJ("ko")}catch(e){$("ct").textContent="본문 파일을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";return}
+  try{D.ko=await loadKo();$("kn").textContent=KON}catch(e){$("ct").textContent="본문 파일을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.";return}
   $("bk").innerHTML=D.ko.map((x,i)=>`<option value="${i}">${esc(x.k)}</option>`).join("");
   try{const p=(localStorage.getItem("bn_pos")||"").split(",").map(Number);if(D.ko[p[0]]&&D.ko[p[0]].c[p[1]]){b=p[0];c=p[1]}}catch(e){}
   fillCh();renderLeft();renderRight();

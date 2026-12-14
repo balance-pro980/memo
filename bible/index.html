@@ -52,6 +52,7 @@ h2{font-size:1rem;margin:0 0 10px;color:var(--accent)}
 .tr{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:0 0 10px}
 .tr small{display:block;color:var(--muted);font-size:.75rem;letter-spacing:.05em}
 .zh{font-family:var(--f-zh);font-size:1.05rem}
+.py{display:block;color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:2px;font-family:var(--f-en)}
 #en{font-family:var(--f-en)}
 [hidden]{display:none!important}
 .pn{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;flex-basis:100%}
@@ -63,6 +64,7 @@ textarea{width:100%;min-height:130px;resize:vertical}
 mark{background:var(--hl);color:inherit;border-radius:3px;outline:1px solid var(--accent)}
 .foot{max-width:1068px;margin:0 auto 24px;padding:0 16px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3/dist/index.min.js" defer onload="if(typeof fillTr==='function')fillTr()"></script>
 </head>
 <body>
 <header>
@@ -105,6 +107,10 @@ const esc=s=>(s||"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"
 const K=(i,j,v)=>`n_${i+1}_${j+1}_${v+1}`;
 const parse=k=>k.split("_").slice(1).map(Number);
 const getJ=async k=>{const r=await fetch(URLS[k]);if(!r.ok)throw 0;return (await r.json()).v};
+function getPinyin(t){
+  if(!t||!window.pinyinPro||typeof window.pinyinPro.pinyin!=="function")return "";
+  try{return window.pinyinPro.pinyin(t,{toneType:"symbol",nonZh:"consecutive"})}catch(e){return ""}
+}
 /* ---- 내 한글 성경 (개인용 파일): 이 기기(IndexedDB) + 내 구글 드라이브 앱 전용 폴더 ---- */
 let KON="개역한글",pulled=false;
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("bible_private",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
@@ -188,9 +194,12 @@ function renderLeft(){
   $("text").innerHTML=vs.map((t,i)=>`<div class="v${sv===i?" sel":""}" data-i="${i}"><span class="n">${i+1}</span>${t?esc(t):'<span class="muted">(본문 없음)</span>'}<span class="dot">${notes[K(b,c,i)]?"●":""}</span></div>`).join("");
 }
 function fillTr(){
-  const e=$("en"),z=$("zh");if(!e)return;
+  const e=$("en"),z=$("zh"),p=$("py");if(!e)return;
   e.textContent=D.en?(D.en[b].c[c][sv]||"(본문 없음)"):"불러오는 중…";
-  z.textContent=D.zh?(D.zh[b].c[c][sv]||"(본문 없음)"):"불러오는 중…";
+  if(!D.zh){z.textContent="불러오는 중…";if(p)p.textContent="";return}
+  const zt=D.zh[b].c[c][sv]||"(본문 없음)";
+  z.textContent=zt;
+  if(p){const py=D.zh[b].c[c][sv]?getPinyin(zt):"";p.textContent=py}
 }
 function renderRight(){
   const r=$("right");
@@ -198,7 +207,7 @@ function renderRight(){
   if(showAll){r.innerHTML='<h2>내 메모 전체</h2><div id="list"></div>';return renderList()}
   if(sv===null){r.innerHTML='<p class="muted">왼쪽에서 구절을 누르면 영어·중국어 본문과 메모 칸이 나타납니다.</p><div id="list"></div>';return renderList()}
   const key=K(b,c,sv);
-  r.innerHTML=`<h2>${esc(D.ko[b].k)} ${c+1}:${sv+1}<button id="mdel" style="float:right;padding:2px 8px;font-size:13px">🗑 메모 삭제</button></h2><div class="tr"><small>ENGLISH · KJV</small><span id="en"></span></div><div class="tr zh"><small>中文 · 和合本</small><span id="zh"></span></div><h2 class="mh" style="margin-top:14px">내 메모</h2><textarea id="memo" placeholder="묵상, 질문, 적용할 점을 적어 보세요"></textarea><div id="list"></div>`;
+  r.innerHTML=`<h2>${esc(D.ko[b].k)} ${c+1}:${sv+1}<button id="mdel" style="float:right;padding:2px 8px;font-size:13px">🗑 메모 삭제</button></h2><div class="tr"><small>ENGLISH · KJV</small><span id="en"></span></div><div class="tr zh"><small>中文 · 和合本</small><span id="zh"></span><span id="py" class="py"></span></div><h2 class="mh" style="margin-top:14px">내 메모</h2><textarea id="memo" placeholder="묵상, 질문, 적용할 점을 적어 보세요"></textarea><div id="list"></div>`;
   fillTr();
   const m=$("memo");m.value=notes[key]||"";
   m.oninput=()=>{if(m.value)notes[key]=m.value;else delete notes[key];persist(key,m.value);refreshUI()};
